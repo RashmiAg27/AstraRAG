@@ -219,3 +219,12 @@ __marimo__/
 
 #vector db dir
 doc_vector_store/
+
+.env
+
+.DS_Store
+
+venv
+.venv
+
+doc_vector_store

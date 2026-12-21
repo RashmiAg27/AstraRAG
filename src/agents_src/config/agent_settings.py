@@ -12,6 +12,7 @@ class AgentSettings(BaseSettings):
     COLLECTION_NAME: str
     MODEL_NAME: str
     MODEL_TEMPERATURE: float
+    FILES_BASE_URL: str = "http://localhost:8000/files"
 
     class Config:
         env_file = ".env"

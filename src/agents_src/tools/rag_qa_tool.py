@@ -1,4 +1,5 @@
 import logging
+from urllib.parse import quote
 
 from crewai.tools import tool
 from llama_index.core import VectorStoreIndex, StorageContext
@@ -18,11 +19,20 @@ logger.info("Loading HuggingFace embedding model...")
 embed_model = HuggingFaceEmbedding()
 
 
+def _build_source_url(base_url: str, file_name: str, page_label: str | None) -> str:
+    url = f"{base_url.rstrip('/')}/{quote(file_name)}"
+    if page_label:
+        # PDF fragment identifier - browsers/PDF viewers jump straight to the page.
+        url += f"#page={page_label}"
+    return url
+
+
 @tool
 def rag_query_tool(query: str) -> dict:
     """
     Answers a query by retrieving relevant documents and generating a response.
-    Returns both the generated answer and the source file names from which the information was retrieved.
+    Returns the generated answer plus per-chunk citations (file name, page number,
+    a text snippet, and a clickable link back to the source file).
 
     Args:
         query (str): The input query string to be processed.
@@ -30,7 +40,9 @@ def rag_query_tool(query: str) -> dict:
     Returns:
         dict: A dictionary with the following keys:
             - 'answer': The generated answer string.
-            - 'source_files': List of source file names used for retrieval.
+            - 'citations': List of citation dicts, one per retrieved chunk, each with
+              'file_name', 'page_label' (may be None for non-paginated formats),
+              'snippet', 'score', and 'url'.
 
     Notes:
         - Requires properly configured AgentSettings and access to the vector store.
@@ -59,13 +71,48 @@ def rag_query_tool(query: str) -> dict:
         embed_model=embed_model
     )
     # Create the query engine
-    query_engine = index.as_query_engine(similarity_top_k=3)
+    query_engine = index.as_query_engine(similarity_top_k=6)
     # Pass the query to the query engine
     response = query_engine.query(query)
-    source_file_names = {m.get("file_name") for m in getattr(response, "metadata", {}).values()}
+
+    # # DEBUG: Inspect what ChromaDB actually retrieved
+    # logger.info("RAG QUERY: %s", query)
+    # logger.info("RETRIEVED CHUNKS: %d", len(response.source_nodes))
+    #
+    # for i, source_node in enumerate(response.source_nodes, start=1):
+    #     node = source_node.node
+    #     metadata = node.metadata or {}
+    #     logger.info(
+    #         "CHUNK %d | score=%s | file=%s | page=%s | text=%s",
+    #         i,
+    #         source_node.score,
+    #         metadata.get("file_name"),
+    #         metadata.get("page_label"),
+    #         node.get_content()[:500].replace("\n", " "),
+    #     )
+    #
+    # logger.info("RAG ANSWER: %s", response.response)
+
+    #
+
+    citations = []
+    for source_node in response.source_nodes:
+        metadata = source_node.node.metadata
+        file_name = metadata.get("file_name", "unknown")
+        page_label = metadata.get("page_label")
+        snippet = source_node.node.get_content().strip().replace("\n", " ")
+        if len(snippet) > 300:
+            snippet = snippet[:300].rsplit(" ", 1)[0] + "..."
+        citations.append({
+            "file_name": file_name,
+            "page_label": page_label,
+            "snippet": snippet,
+            "score": round(source_node.score, 4) if source_node.score is not None else None,
+            "url": _build_source_url(settings.FILES_BASE_URL, file_name, page_label),
+        })
 
     return {"answer": response.response,
-            "source_files": list(source_file_names)}
+            "citations": citations}
 
 
 # For direct testing, uncomment the code below and comment out @tool.

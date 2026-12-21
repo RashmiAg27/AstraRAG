@@ -18,7 +18,13 @@ def get_answer(chat_history: list) -> dict:
     }
     logger.debug(f"Input data for qa_crew: {input_data}")
     result = qa_crew.kickoff(input_data)
-    result_dict = result.to_dict()
+
+    # web_search_task only runs when qa_task found nothing - if it was skipped,
+    # its pydantic output is None, so fall back to qa_task's own result instead.
+    web_search_output = result.tasks_output[-1]
+    final_output = web_search_output if web_search_output.pydantic is not None else result.tasks_output[0]
+
+    result_dict = final_output.pydantic.model_dump()
     logger.info(f"Result from qa_crew: {result_dict}")
     return result_dict
 

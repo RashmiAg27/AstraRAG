@@ -15,6 +15,7 @@ input_data = {
 
 result = qa_crew.kickoff(input_data)
 
-result_dict = result.to_dict()
+web_search_output = result.tasks_output[-1]
+final_output = web_search_output if web_search_output.pydantic is not None else result.tasks_output[0]
 
-pprint(result_dict)
+pprint(final_output.pydantic.model_dump())
