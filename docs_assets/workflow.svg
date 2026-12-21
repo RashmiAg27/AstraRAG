@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 780" width="1100" height="780" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#15803d"/>
+    </marker>
+    <marker id="arrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="780" fill="#f8fafc"/>
+  <text x="550" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">AstraRAG workflow</text>
+  <text x="550" y="60" text-anchor="middle" font-size="13" fill="#64748b">Cosine-similarity routing decides which agent answers</text>
+
+  <!-- Ingestion lane -->
+  <rect x="30" y="80" width="1040" height="190" rx="14" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="48" y="104" font-size="14" font-weight="700" fill="#1d4ed8">1 · DOCUMENT INGESTION</text>
+
+  <g text-anchor="middle">
+    <rect x="50" y="140" width="140" height="64" rx="10" fill="#fff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="120" y="178" font-size="14" font-weight="700" fill="#0f172a">Upload / URL</text>
+    <rect x="222" y="140" width="140" height="64" rx="10" fill="#fff" stroke="#ef4444" stroke-width="2"/>
+    <text x="292" y="178" font-size="14" font-weight="700" fill="#0f172a">Upload Scanner</text>
+    <rect x="394" y="140" width="140" height="64" rx="10" fill="#fff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="464" y="178" font-size="14" font-weight="700" fill="#0f172a">Text Parsing</text>
+    <rect x="566" y="140" width="140" height="64" rx="10" fill="#fff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="636" y="178" font-size="14" font-weight="700" fill="#0f172a">Chunking</text>
+    <rect x="738" y="140" width="140" height="64" rx="10" fill="#fff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="808" y="178" font-size="14" font-weight="700" fill="#0f172a">Embeddings</text>
+    <rect x="910" y="140" width="140" height="64" rx="10" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+    <text x="980" y="178" font-size="14" font-weight="700" fill="#0f172a">ChromaDB</text>
+  </g>
+  <g stroke="#475569" stroke-width="2" marker-end="url(#arr)" fill="none">
+    <line x1="190" y1="172" x2="220" y2="172"/>
+    <line x1="362" y1="172" x2="392" y2="172"/>
+    <line x1="534" y1="172" x2="564" y2="172"/>
+    <line x1="706" y1="172" x2="736" y2="172"/>
+    <line x1="878" y1="172" x2="908" y2="172"/>
+  </g>
+
+  <!-- Query lane -->
+  <rect x="30" y="290" width="1040" height="470" rx="14" fill="#f0fdf4" stroke="#bbf7d0"/>
+  <text x="48" y="314" font-size="14" font-weight="700" fill="#15803d">2 · QUESTION ANSWERING</text>
+
+  <g font-size="13" text-anchor="middle">
+    <rect x="50" y="360" width="150" height="60" rx="10" fill="#fff" stroke="#16a34a"/>
+    <text x="125" y="396" font-weight="700" fill="#0f172a">User (Streamlit UI)</text>
+
+    <rect x="245" y="360" width="170" height="60" rx="10" fill="#fff" stroke="#16a34a"/>
+    <text x="330" y="396" font-weight="700" fill="#0f172a">FastAPI</text>
+
+    <rect x="460" y="360" width="200" height="60" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="2.5"/>
+    <text x="560" y="396" font-weight="700" fill="#0f172a">Cosine Similarity Router</text>
+  </g>
+  <g stroke="#475569" stroke-width="2" marker-end="url(#arr)" fill="none">
+    <line x1="200" y1="390" x2="243" y2="390"/>
+    <line x1="415" y1="390" x2="458" y2="390"/>
+  </g>
+  <!-- router reads chroma -->
+  <path d="M980 204 L980 330 L560 330 L560 338" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 4" fill="none" marker-end="url(#arr)"/>
+
+  <!-- decision -->
+  <polygon points="790,390 880,345 970,390 880,435" fill="#fffbeb" stroke="#f59e0b" stroke-width="2.5"/>
+  <text x="880" y="386" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">score ≥</text>
+  <text x="880" y="404" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">threshold?</text>
+  <line x1="660" y1="390" x2="788" y2="390" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- RAG branch -->
+  <line x1="880" y1="435" x2="880" y2="478" stroke="#15803d" stroke-width="2.5" marker-end="url(#arrG)"/>
+  <text x="892" y="458" font-size="12" font-weight="700" fill="#15803d">YES · in documents</text>
+  <rect x="560" y="480" width="470" height="60" rx="12" fill="#fff" stroke="#15803d" stroke-width="2.5"/>
+  <text x="795" y="516" text-anchor="middle" font-size="15" font-weight="700" fill="#15803d">Question Answer Agent (RAG)</text>
+
+  <!-- Web branch -->
+  <path d="M880 345 L880 322 L1045 322" stroke="#c2410c" stroke-width="2.5" fill="none"/>
+  <text x="925" y="356" font-size="12" font-weight="700" fill="#c2410c">NO · off-topic</text>
+  <rect x="560" y="640" width="470" height="60" rx="12" fill="#fff" stroke="#c2410c" stroke-width="2.5"/>
+  <text x="795" y="676" text-anchor="middle" font-size="15" font-weight="700" fill="#c2410c">Research Agent (Web)</text>
+  <line x1="1045" y1="322" x2="1045" y2="670" stroke="#c2410c" stroke-width="2.5"/>
+  <line x1="1045" y1="670" x2="1032" y2="670" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrO)"/>
+
+  <!-- Response -->
+  <rect x="50" y="590" width="400" height="60" rx="12" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+  <text x="250" y="626" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Answer + Citations</text>
+  <g font-size="13" fill="#475569">
+  </g>
+  <path d="M560 510 L505 510 L505 610 L452 610" stroke="#15803d" stroke-width="2.5" fill="none" marker-end="url(#arrG)"/>
+  <path d="M560 670 L520 670 L520 630 L452 630" stroke="#c2410c" stroke-width="2.5" fill="none" marker-end="url(#arrO)"/>
+  <path d="M250 590 L250 460 L125 460 L125 422" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+</svg>

@@ -1,3 +1,4 @@
+from crewai import Task
 from crewai.tasks.conditional_task import ConditionalTask
 
 from src.agents_src.agents.research_agent import research_agent
@@ -11,8 +12,7 @@ def needs_web_fallback(output) -> bool:
         return True
 
 
-web_search_task = ConditionalTask(
-    condition=needs_web_fallback,
+_WEB_TASK_KWARGS = dict(
     agent=research_agent,
     name="Web Search Fallback Task",
     description="""
@@ -38,3 +38,10 @@ web_search_task = ConditionalTask(
     """,
     output_pydantic=AnswerStructure,
 )
+
+
+# Fallback after the RAG task found no citations (used by the "rag" route).
+web_search_task = ConditionalTask(condition=needs_web_fallback, **_WEB_TASK_KWARGS)
+
+# Standalone web search (used by the "web" route, chosen by the similarity router).
+web_only_task = Task(**_WEB_TASK_KWARGS)
